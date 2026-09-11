@@ -4,28 +4,31 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import java.util.function.Function;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.function.Function;
 
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY =
-            "mySuperSecretKeyForJwtAuthenticationMustBeLongEnough123456";
+    @Value("${JWT_SECRET}")
+    private String secretKey;
 
     private static final long EXPIRATION_TIME =
             1000 * 60 * 60 * 24;
 
-    //Convert the secret String into a cryptographic key.
+    // Convert the secret String into a cryptographic key.
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(
-                SECRET_KEY.getBytes()
+                secretKey.getBytes(StandardCharsets.UTF_8)
         );
     }
-//Create a brand new JWT.
+
+    // Create a brand new JWT.
     public String generateToken(String email) {
 
         return Jwts.builder()
@@ -41,19 +44,19 @@ public class JwtService {
                         getSigningKey(),
                         SignatureAlgorithm.HS256
                 )
-                .compact();
-
+                .compact(); // the JWT is turned into the actual string that we send to the client.
     }
-    //Read one specific piece of information from a JWT
+
+    // Read one specific piece of information from a JWT.
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
 
         Claims claims = extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
 
-//    Read the JWT,
-//    verify it,
-//    and return all stored claims.
+    // Read the JWT,
+    // verify it,
+    // and return all stored claims.
     private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
@@ -61,26 +64,26 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
-
     }
+
     public String extractEmail(String token) {
 
         return extractClaim(token,
                 Claims::getSubject);
-
     }
+
     public Date extractExpiration(String token) {
 
         return extractClaim(token,
                 Claims::getExpiration);
-
     }
+
     private boolean isTokenExpired(String token) {
 
         return extractExpiration(token)
                 .before(new Date());
-
     }
+
     public boolean isTokenValid(String token, String email) {
 
         String extractedEmail = extractEmail(token);
@@ -88,6 +91,4 @@ public class JwtService {
         return extractedEmail.equals(email)
                 && !isTokenExpired(token);
     }
-
-
 }
