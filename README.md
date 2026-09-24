@@ -69,75 +69,14 @@ Frontend
 
 ⸻
 
-🏗️ Architecture
+## 🏗️ Architecture
 
 The backend follows a layered architecture:
 
-Controller
-    ↓
-Service
-    ↓
-Repository
-    ↓
-Database
+**Controller → Service → Repository → Database**
 
-Backend structure
-
-src/main/java/com/ayushman/jobtracker/
-├── config/
-│   └── SecurityConfig.java
-│
-├── controller/
-│   ├── AuthController.java
-│   ├── UserController.java
-│   └── JobApplicationController.java
-│
-├── dto/
-│   ├── JobApplicationRequestDTO.java
-│   └── JobApplicationResponseDTO.java
-│
-├── entity/
-│   ├── User.java
-│   ├── JobApplication.java
-│   └── JobStatus.java
-│
-├── exception/
-│   ├── GlobalExceptionHandler.java
-│   └── custom/
-│
-├── repository/
-│   ├── UserRepository.java
-│   └── JobApplicationRepository.java
-│
-├── security/
-│   ├── JwtAuthenticationFilter.java
-│   └── JwtService.java
-│
-└── service/
-    ├── AuthenticationService.java
-    └── JobApplicationService.java
-
-Frontend structure
-
-frontend/src/
-├── api/
-│   └── api.js
-│
-├── components/
-│   ├── Navbar.jsx
-│   ├── ProtectedRoute.jsx
-│   └── StatCard.jsx
-│
-├── pages/
-│   ├── Login.jsx
-│   ├── Register.jsx
-│   ├── Dashboard.jsx
-│   ├── AddApplication.jsx
-│   └── EditApplication.jsx
-│
-├── App.jsx
-├── main.jsx
-└── index.css
+- **Backend:** Spring Boot REST API with JWT-secured endpoints, DTO-based request/response layer, and Spring Data JPA repositories backed by MySQL
+- **Frontend:** React + Vite SPA consuming the API via Fetch, with protected routes and a Tailwind-based dashboard
 
 ⸻
 
