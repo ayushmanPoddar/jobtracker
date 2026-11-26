@@ -252,3 +252,20 @@ export async function deleteApplication(id) {
   await handleResponse(response);
 
 }
+// AI ANALYSIS
+
+export async function analyzeApplication(id) {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(
+    `${API_BASE_URL}/applications/${id}/analyze`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return handleResponse(response);
+}

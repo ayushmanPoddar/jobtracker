@@ -6,6 +6,8 @@ import com.ayushman.jobtracker.service.JobApplicationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import com.ayushman.jobtracker.service.AiService;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -14,9 +16,15 @@ import java.util.List;
 public class JobApplicationController {
 
     private final JobApplicationService jobApplicationService;
+    private final AiService aiService;
 
-    public JobApplicationController(JobApplicationService jobApplicationService) {
+
+    public JobApplicationController(
+            JobApplicationService jobApplicationService,
+            AiService aiService) {
+
         this.jobApplicationService = jobApplicationService;
+        this.aiService = aiService;
     }
 
     // CRUD #1 — POST
@@ -72,4 +80,35 @@ public class JobApplicationController {
 
         return ResponseEntity.noContent().build();
     }
+// AI ANALYSIS
+    @PostMapping("/{id}/analyze")
+    public ResponseEntity<String> analyzeJobApplication(
+            @PathVariable Long id) {
+
+        // Get the application belonging to the logged-in user
+        JobApplicationResponseDTO app =
+                jobApplicationService.getJobApplicationById(id);
+
+        // Check whether job description exists
+        if (app.getJobDescription() == null ||
+                app.getJobDescription().isBlank()) {
+
+            return ResponseEntity.badRequest()
+                    .body("Add a job description first.");
+        }
+
+        // Send job details to Gemini
+        String result = aiService.analyze(
+                app.getCompany(),
+                app.getRole(),
+                app.getJobDescription()
+        );
+
+        // Return AI analysis as JSON
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(result);
+    }
+
+
 }
